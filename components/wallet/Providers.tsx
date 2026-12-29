@@ -1,28 +1,23 @@
 "use client";
 
 import "@rainbow-me/rainbowkit/styles.css";
-import { RainbowKitProvider, darkTheme } from "@rainbow-me/rainbowkit";
+import { RainbowKitProvider, darkTheme, lightTheme } from "@rainbow-me/rainbowkit";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { WagmiProvider } from "wagmi";
 import { bsc } from "wagmi/chains";
+import { readTheme, type PlanckTheme } from "@/lib/theme";
 import { wagmiConfig } from "@/lib/wagmi";
 
 function LocalAvatar({ address, size }: { address: string; size: number }) {
   return (
     <span
       aria-hidden="true"
+      className="wallet-avatar"
       style={{
         width: size,
         height: size,
-        borderRadius: 999,
-        display: "inline-flex",
-        alignItems: "center",
-        justifyContent: "center",
-        background: "#171c33",
-        color: "#c4b8ff",
         fontSize: Math.max(10, size / 3),
-        border: "1px solid rgba(255,255,255,0.12)",
       }}
     >
       {address.slice(2, 4).toUpperCase()}
@@ -37,18 +32,37 @@ export function Providers({ children }: { children: ReactNode }) {
         defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } },
       }),
   );
+  const [theme, setTheme] = useState<PlanckTheme>("light");
+
+  useEffect(() => {
+    const sync = () => setTheme(readTheme());
+    sync();
+    window.addEventListener("planck-theme", sync);
+    return () => window.removeEventListener("planck-theme", sync);
+  }, []);
+
+  const rainbow =
+    theme === "dark"
+      ? darkTheme({
+          accentColor: "#8B7CFF",
+          accentColorForeground: "#07060d",
+          borderRadius: "large",
+          fontStack: "system",
+          overlayBlur: "small",
+        })
+      : lightTheme({
+          accentColor: "#5B4FE0",
+          accentColorForeground: "#FFFFFF",
+          borderRadius: "large",
+          fontStack: "system",
+          overlayBlur: "small",
+        });
 
   return (
     <WagmiProvider config={wagmiConfig}>
       <QueryClientProvider client={queryClient}>
         <RainbowKitProvider
-          theme={darkTheme({
-            accentColor: "#8B7CFF",
-            accentColorForeground: "#07060d",
-            borderRadius: "large",
-            fontStack: "system",
-            overlayBlur: "small",
-          })}
+          theme={rainbow}
           initialChain={bsc}
           showRecentTransactions={false}
           avatar={LocalAvatar}

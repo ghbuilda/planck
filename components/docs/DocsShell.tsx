@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { BrandMark } from "@/components/BrandMark";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 const LINKS = [
   ["/docs", "Overview"],
@@ -19,10 +20,13 @@ export function DocsShell({ children }: { children: ReactNode }) {
   return (
     <div className="docs-shell">
       <aside className="docs-nav">
-        <Link href="/" className="brand-lockup" style={{ marginBottom: 18 }}>
-          <BrandMark />
-          <span className="wordmark">Planck</span>
-        </Link>
+        <div className="docs-brand">
+          <Link href="/" className="brand-lockup">
+            <BrandMark />
+            <span className="wordmark">Planck</span>
+          </Link>
+          <ThemeToggle />
+        </div>
         {LINKS.map(([href, label]) => (
           <Link key={href} href={href} className={pathname === href ? "active" : ""}>
             {label}
