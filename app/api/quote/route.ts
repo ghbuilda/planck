@@ -37,17 +37,12 @@ export async function POST(request: Request) {
     return NextResponse.json({ message: "Invalid quote fields" }, { status: 400 });
   }
 
-  const privateQuote = confidentiality !== "public";
-  let userSession = body.userSession?.trim() || undefined;
+  const privateQuote = confidentiality !== "public" || quoteBody.depositType === "CONFIDENTIAL_INTENTS" || quoteBody.recipientType === "CONFIDENTIAL_INTENTS";
   if (privateQuote) {
     const session = await requireUserSession(request, body.userSession);
     if (!session.ok) return NextResponse.json({ message: session.message }, { status: session.status });
-    userSession = session.token;
-  } else if (userSession) {
-    const session = await requireUserSession(request, userSession);
-    if (!session.ok) userSession = undefined;
   }
 
-  const result = await requestQuote(quoteBody, userSession, Boolean(userSession) && privateQuote);
+  const result = await requestQuote(quoteBody, undefined, true);
   return NextResponse.json(result, { status: result.ok ? 200 : result.status });
 }

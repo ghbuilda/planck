@@ -97,6 +97,34 @@ const auth = await json("/api/auth", {
 });
 console.log("auth", auth.res.status, Boolean(auth.data.data?.accessToken));
 
+const privateQuote = await json("/api/quote", {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+    Authorization: `Bearer ${auth.data.data.accessToken}`,
+  },
+  body: JSON.stringify({
+    dry: true,
+    swapType: "EXACT_INPUT",
+    slippageTolerance: 100,
+    originAsset: "nep141:bnb-0x55d398326f99059ff775485246999027b3197955.omdep.near",
+    destinationAsset: "nep141:bnb-0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d.omdep.near",
+    amount: "10000000000000000000",
+    depositType: "ORIGIN_CHAIN",
+    recipientType: "DESTINATION_CHAIN",
+    refundType: "ORIGIN_CHAIN",
+    recipient: account.address,
+    refundTo: account.address,
+    confidentiality: "basic",
+  }),
+});
+console.log(
+  "private quote",
+  privateQuote.res.status,
+  privateQuote.data.data?.quote?.amountOutFormatted ?? privateQuote.data.data?.message ?? privateQuote.data.message,
+  privateQuote.data.data?.quoteRequest?.confidentiality ?? "",
+);
+
 const quote = await json("/api/quote", {
   method: "POST",
   headers: { "Content-Type": "application/json" },

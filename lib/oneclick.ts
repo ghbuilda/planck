@@ -72,10 +72,14 @@ export async function fetchTokens(): Promise<PlanckToken[]> {
   }));
 }
 
-export async function requestQuote(body: QuoteRequestBody, userSession?: string, usePartnerKey = false) {
+export async function requestQuote(body: QuoteRequestBody, _userSession?: string, usePartnerKey = partnerConfigured()) {
   const headers = partnerHeaders(usePartnerKey);
-  if (userSession) headers.Authorization = `Bearer ${userSession}`;
-  const payload = { ...body, referral: body.referral?.trim() || partnerId() };
+  const { confidentiality, ...rest } = body;
+  const payload = {
+    ...rest,
+    referral: body.referral?.trim() || partnerId(),
+    ...(confidentiality && confidentiality !== "public" ? { confidentiality } : {}),
+  };
   const res = await fetch(`${BASE}/v0/quote`, {
     method: "POST",
     headers,
