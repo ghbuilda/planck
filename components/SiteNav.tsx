@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BrandMark } from "@/components/BrandMark";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 export function SiteNav() {
   return (
@@ -14,9 +15,12 @@ export function SiteNav() {
         <a href="#compare">Compare</a>
         <Link href="/docs">Docs</Link>
       </div>
-      <Link href="/app" className="btn btn-primary">
-        Open vault
-      </Link>
+      <div className="nav-actions">
+        <ThemeToggle />
+        <Link href="/app" className="btn btn-primary">
+          Open vault
+        </Link>
+      </div>
     </nav>
   );
 }

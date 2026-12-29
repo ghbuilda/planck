@@ -27,7 +27,7 @@ export default function ProofIndexPage() {
             value={id}
             onChange={(event) => setId(event.target.value)}
             placeholder="Statement id"
-            style={{ flex: 1, minWidth: 220, background: "#0a0c18", border: "1px solid var(--line)", borderRadius: 12, padding: "10px 12px" }}
+            className="proof-input"
           />
           <button className="btn btn-primary" type="submit">
             Open statement

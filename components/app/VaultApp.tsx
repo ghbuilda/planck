@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useAccount, useBalance, useSignMessage } from "wagmi";
 import { bsc } from "wagmi/chains";
 import { BrandMark } from "@/components/BrandMark";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { ConnectWallet } from "@/components/app/ConnectWallet";
 import { TokenSelect } from "@/components/app/TokenSelect";
 import { formatAmount, formatUsd, shortAddress } from "@/lib/format";
@@ -311,7 +312,10 @@ export function VaultApp() {
             <div className="kicker">Vault</div>
             <h1>Trade desk</h1>
           </div>
-          <ConnectWallet />
+          <div className="wallet-cluster">
+            <ThemeToggle />
+            <ConnectWallet />
+          </div>
         </header>
 
         <main className="app-main">

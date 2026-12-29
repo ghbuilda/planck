@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { JetBrains_Mono, Mona_Sans, Schibsted_Grotesk } from "next/font/google";
 import { Providers } from "@/components/wallet/Providers";
+import { THEME_BOOTSTRAP } from "@/lib/theme";
 import "./globals.css";
 
 const schibsted = Schibsted_Grotesk({
@@ -30,8 +31,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${schibsted.variable} ${mona.variable} ${jetbrains.variable} h-full antialiased`}>
+    <html lang="en" data-theme="light" suppressHydrationWarning className={`${schibsted.variable} ${mona.variable} ${jetbrains.variable} h-full antialiased`}>
       <head>
+        <meta name="theme-color" content="#FAFAF9" />
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP }} />
         <meta property="og:title" content="Planck" />
         <meta property="og:image" content="/og.jpg" />
         <meta property="og:image:type" content="image/jpeg" />
