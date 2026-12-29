@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { sql } from "@/lib/db";
-import { fetchTokens, partnerConfigured, requestQuote } from "@/lib/oneclick";
+import { fetchTokens, partnerConfigured, partnerId, requestQuote } from "@/lib/oneclick";
 import { buildStatement, verifyStatement, type TradeReceipt } from "@/lib/pnl";
 import { BSC_USDC, BSC_USDT, bscTokens } from "@/lib/tokens";
 
@@ -53,7 +53,7 @@ export async function GET() {
       confidentiality: "public",
       correlationId: publicQuote.data.correlationId,
       signatureValid: publicQuote.signatureValid ?? false,
-      note: "Live 1Click public quote for 10 BSC USDT to USDC. Dry quote: no funds moved.",
+      note: "Live preview for 10 USDT to USDC on BNB Chain. No funds moved.",
     });
   }
   receipts.push({
@@ -67,8 +67,8 @@ export async function GET() {
     signatureValid: confidentialQuote.signatureValid ?? false,
     status: confidentialQuote.ok ? "QUOTED" : "GATED",
     note: confidentialQuote.ok
-      ? "Live confidential quote returned by 1Click."
-      : confidentialQuote.data.message ?? "Confidential quote requires partner authentication.",
+      ? "Live private preview returned by the market."
+      : "Private mode activates soon.",
   });
 
   const statement = buildStatement("Planck live proof", receipts);
@@ -86,6 +86,7 @@ export async function GET() {
     proofId: id,
     fetchedAt: new Date().toISOString(),
     partnerConfigured: partnerConfigured(),
+    partnerId: partnerId(),
     bscTokenCount: bsc.length,
     bscTokens: bsc.map((token) => ({ symbol: token.symbol, assetId: token.assetId, price: token.price })),
     publicQuote,

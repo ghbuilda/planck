@@ -1,10 +1,11 @@
 import Link from "next/link";
+import { BrandMark } from "@/components/BrandMark";
 
 export function SiteNav() {
   return (
     <nav className="float-nav">
       <Link href="/" className="brand-lockup">
-        <span className="mark">P</span>
+        <BrandMark />
         <span className="wordmark">Planck</span>
       </Link>
       <div className="float-links">

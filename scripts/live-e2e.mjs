@@ -72,6 +72,10 @@ console.log("bsc tokens", tokens.data.bsc.length);
 const live = await json("/api/live-proof");
 if (!live.res.ok) throw new Error("live-proof failed");
 console.log("public quote ok", live.data.publicQuote.ok, "sig", live.data.publicQuote.signatureValid);
+console.log("partner id", live.data.partnerId, live.data.publicQuote.data.quoteRequest?.referral);
+if (live.data.partnerId !== "carecart" || live.data.publicQuote.data.quoteRequest?.referral !== "carecart") {
+  throw new Error("quote referral is not carecart");
+}
 console.log("confidential quote", live.data.confidentialQuote.status, live.data.confidentialQuote.data.message ?? "ok");
 
 const salt = await json("/api/salt");
@@ -127,13 +131,13 @@ const receipts = [
     amountInUsd: live.data.publicQuote.data.quote?.amountInUsd,
     amountOutUsd: live.data.publicQuote.data.quote?.amountOutUsd,
     signatureValid: live.data.publicQuote.signatureValid,
-    note: "Live public 1Click quote",
+    note: "Live public trade preview",
   },
   {
     id: `auth-${account.address}`,
     kind: "auth",
     at: new Date().toISOString(),
-    note: "Throwaway wallet opened a real 1Click user session",
+    note: "A wallet confirmed ownership",
   },
 ];
 if (quote.data.data?.quote?.depositAddress) {
@@ -143,7 +147,7 @@ if (quote.data.data?.quote?.depositAddress) {
     at: new Date().toISOString(),
     depositAddress: quote.data.data.quote.depositAddress,
     status: status?.data?.data?.status ?? "PENDING_DEPOSIT",
-    note: "Live non-dry public quote created a deposit address. No funds were sent.",
+    note: "A fundable trade was prepared. No funds were sent.",
   });
 }
 

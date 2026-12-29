@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
+import { BrandMark } from "@/components/BrandMark";
 
 const LINKS = [
   ["/docs", "Overview"],
@@ -19,7 +20,7 @@ export function DocsShell({ children }: { children: ReactNode }) {
     <div className="docs-shell">
       <aside className="docs-nav">
         <Link href="/" className="brand-lockup" style={{ marginBottom: 18 }}>
-          <span className="mark">P</span>
+          <BrandMark />
           <span className="wordmark">Planck</span>
         </Link>
         {LINKS.map(([href, label]) => (

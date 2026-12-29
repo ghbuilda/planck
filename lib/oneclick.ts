@@ -17,7 +17,13 @@ export type QuoteRequestBody = {
   refundType: "ORIGIN_CHAIN" | "INTENTS" | "CONFIDENTIAL_INTENTS";
   confidentiality?: "public" | "basic" | "advanced";
   deadline: string;
+  referral?: string;
 };
+
+export function partnerId() {
+  const value = process.env.PLANCK_PARTNER_ID?.trim() || "carecart";
+  return value;
+}
 
 export type QuoteResponse = {
   quote?: {
@@ -69,10 +75,11 @@ export async function fetchTokens(): Promise<PlanckToken[]> {
 export async function requestQuote(body: QuoteRequestBody, userSession?: string) {
   const headers = partnerHeaders();
   if (userSession) headers.Authorization = `Bearer ${userSession}`;
+  const payload = { ...body, referral: body.referral?.trim() || partnerId() };
   const res = await fetch(`${BASE}/v0/quote`, {
     method: "POST",
     headers,
-    body: JSON.stringify(body),
+    body: JSON.stringify(payload),
     cache: "no-store",
   });
   const data = (await res.json()) as QuoteResponse;

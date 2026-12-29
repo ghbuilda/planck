@@ -13,8 +13,8 @@ export default function ProofIndexPage() {
     <div className="site">
       <SiteNav />
       <main className="wrap section">
-        <h1>Verify a PnL statement</h1>
-        <p className="lede">Paste a statement id from a shareable Planck link. Verification recomputes the hash chain in the browser and on the server.</p>
+        <h1>Open a verified statement</h1>
+        <p className="lede">Paste the statement id from a shareable Planck link. Anyone can check the realized result.</p>
         <form
           className="card"
           style={{ marginTop: 24, display: "flex", gap: 12, flexWrap: "wrap" }}

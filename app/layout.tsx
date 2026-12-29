@@ -25,6 +25,7 @@ export const metadata: Metadata = {
   title: "Planck — Prove the profit. Keep the book closed.",
   description:
     "Planck is a verifiable realized-PnL vault. Trades settle through confidential NEAR Intents, and anyone can check the realized result without seeing live positions.",
+  icons: { icon: "/favicon.svg" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

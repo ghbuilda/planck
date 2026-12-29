@@ -11,7 +11,6 @@ export default function HomePage() {
       <main className="wrap">
         <section className="hero">
           <div>
-            <div className="kicker">Planck vault</div>
             <h1>
               Prove the profit.
               <br />
@@ -39,26 +38,26 @@ export default function HomePage() {
           <div className="grid-2" style={{ marginTop: 24 }}>
             <div className="card">
               <h3>1. Connect and sign in</h3>
-              <p className="muted">Connect a BNB wallet, then sign an empty intent. That signature opens a private session. It does not move funds.</p>
+              <p className="muted">Connect a BNB wallet, then confirm it is yours. No funds move.</p>
             </div>
             <div className="card">
               <h3>2. Deposit into the vault path</h3>
-              <p className="muted">Planck requests a live 1Click quote. Public deposits on BNB Chain are still public chain transactions.</p>
+              <p className="muted">Preview a live BNB Chain trade. Funding the trade is still a public transfer.</p>
             </div>
             <div className="card">
-              <h3>3. Place a confidential intent</h3>
-              <p className="muted">When the partner key is present, the swap can settle on the confidential intents rail instead of the public book.</p>
+              <h3>3. Trade in Private mode</h3>
+              <p className="muted">Turn on Private mode to settle without publishing live size. If it is not live yet, the vault says so plainly.</p>
             </div>
             <div className="card">
               <h3>4. Publish realized PnL</h3>
-              <p className="muted">Settled receipts are hash-chained. The statement shows realized profit and loss, not what the vault holds now.</p>
+              <p className="muted">After trades settle, publish a verified statement of realized profit and loss. Current holdings stay private.</p>
             </div>
           </div>
         </section>
 
         <section id="proof" className="section">
           <h2>Live proof</h2>
-          <p className="lede">These numbers come from the live NEAR Intents 1Click API, not a mock feed.</p>
+          <p className="lede">These numbers come from the live market, not a mock feed.</p>
           <div style={{ marginTop: 24 }}>
             <LiveProof />
           </div>
@@ -104,11 +103,11 @@ export default function HomePage() {
           <div className="grid-2">
             <div className="card">
               <h3>Proven</h3>
-              <p className="muted">1Click signs quote payloads. Planck checks that signature. A PnL statement is a hash chain: change one receipt and verification fails. Settled amounts come from 1Click status when a deposit address exists.</p>
+              <p className="muted">The market signs each quote, and Planck checks that signature. A statement is a hash chain: change one line and verification fails. Settled amounts come from the live trade status.</p>
             </div>
             <div className="card">
               <h3>Trusted</h3>
-              <p className="muted">Confidential settlement depends on NEAR’s private shard and 1Click. BNB deposits and withdrawals remain public. A foreign-to-foreign confidential swap can still be paired by timing and size. Planck does not claim unlinkable deposits.</p>
+              <p className="muted">Private settlement depends on NEAR’s private rail. BNB funding and payouts remain public. Similar size and timing can still pair those public edges. Planck does not claim they are unlinkable.</p>
             </div>
           </div>
         </section>
