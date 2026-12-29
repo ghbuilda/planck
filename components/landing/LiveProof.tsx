@@ -1,11 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { formatAmount, formatUsd, shortHash } from "@/lib/format";
 
 type LiveProof = {
-  fetchedAt: string;
   partnerConfigured: boolean;
-  bscTokenCount: number;
   publicQuote: {
     ok: boolean;
     signatureValid: boolean | null;
@@ -17,10 +16,9 @@ type LiveProof = {
   };
   confidentialQuote: {
     ok: boolean;
-    status: number;
-    data: { message?: string; quote?: { amountOutFormatted?: string } };
+    data: { quote?: { amountOutFormatted?: string } };
   };
-  statement: { headHash: string; realizedPnlUsd: string };
+  statement: { headHash: string };
   proofId?: string;
 };
 
@@ -31,11 +29,11 @@ export function LiveProof() {
   useEffect(() => {
     fetch("/api/live-proof")
       .then(async (res) => {
-        if (!res.ok) throw new Error("Live proof request failed");
+        if (!res.ok) throw new Error("Live market data is unavailable");
         return res.json();
       })
       .then(setData)
-      .catch((err: unknown) => setError(err instanceof Error ? err.message : "Live proof failed"));
+      .catch((err: unknown) => setError(err instanceof Error ? err.message : "Live market data is unavailable"));
   }, []);
 
   if (error) return <div className="card">{error}</div>;
@@ -51,34 +49,30 @@ export function LiveProof() {
   return (
     <div className="grid-2">
       <div className="card">
-        <div className="kicker">Live 1Click quote</div>
+        <div className="kicker">Live preview</div>
         <h3>10 USDT → USDC on BNB Chain</h3>
         <p className="muted">
           {data.publicQuote.ok
-            ? `${data.publicQuote.data.quote?.amountInFormatted} USDT quoted to ${data.publicQuote.data.quote?.amountOutFormatted} USDC.`
-            : data.publicQuote.data.message}
+            ? `${formatAmount(data.publicQuote.data.quote?.amountInFormatted)} USDT quoted to ${formatAmount(data.publicQuote.data.quote?.amountOutFormatted)} USDC.`
+            : "The live market did not return a preview."}
         </p>
-        <p className="mono faint">
-          signature {data.publicQuote.signatureValid ? "verified" : "unverified"} · {data.publicQuote.data.correlationId}
+        <p className="faint">
+          {data.publicQuote.signatureValid ? "Preview verified" : "Preview pending"} ·{" "}
+          {formatUsd(data.publicQuote.data.quote?.amountOutUsd)} · {data.publicQuote.data.quote?.timeEstimate ?? "—"}s
         </p>
       </div>
       <div className="card">
-        <div className="kicker">Confidential quote</div>
-        <h3>{data.confidentialQuote.ok ? "Quote returned" : "Partner key required"}</h3>
+        <div className="kicker">Private mode</div>
+        <h3>{data.confidentialQuote.ok ? "Private preview ready" : "Private mode activates soon"}</h3>
         <p className="muted">
           {data.confidentialQuote.ok
-            ? `Confidential output ${data.confidentialQuote.data.quote?.amountOutFormatted ?? "received"}.`
-            : data.confidentialQuote.data.message}
+            ? `Private output ${formatAmount(data.confidentialQuote.data.quote?.amountOutFormatted)} USDC.`
+            : "Public previews work now. Private settlement will open here when it is available."}
         </p>
-        <p className="faint">
-          {data.partnerConfigured
-            ? "This server has a partner JWT configured."
-            : "Public quotes work now. Confidential quotes need ONECLICK_JWT from partners.near-intents.org."}
-        </p>
-        <p className="mono faint">statement {data.statement.headHash.slice(0, 18)}…</p>
+        <p className="mono faint">Statement {shortHash(data.statement.headHash, 8)}</p>
         {data.proofId ? (
           <p>
-            <a href={`/proof/${data.proofId}`}>Open the verifiable statement</a>
+            <a href={`/proof/${data.proofId}`}>Open the verified statement</a>
           </p>
         ) : null}
       </div>

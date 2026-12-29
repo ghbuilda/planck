@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BrandMark } from "@/components/BrandMark";
 
 export function SiteFooter() {
   return (
@@ -6,7 +7,7 @@ export function SiteFooter() {
       <div className="wrap footer-grid">
         <div>
           <div className="brand-lockup">
-            <span className="mark">P</span>
+            <BrandMark />
             <span className="wordmark">Planck</span>
           </div>
           <p className="muted">Prove the profit. Keep the book closed.</p>

@@ -17,7 +17,13 @@ export type QuoteRequestBody = {
   refundType: "ORIGIN_CHAIN" | "INTENTS" | "CONFIDENTIAL_INTENTS";
   confidentiality?: "public" | "basic" | "advanced";
   deadline: string;
+  referral?: string;
 };
+
+export function partnerId() {
+  const value = process.env.PLANCK_PARTNER_ID?.trim() || "carecart";
+  return value;
+}
 
 export type QuoteResponse = {
   quote?: {
@@ -41,10 +47,10 @@ export type QuoteResponse = {
   statusCode?: number;
 };
 
-function partnerHeaders() {
+function partnerHeaders(usePartnerKey = false) {
   const jwt = process.env.ONECLICK_JWT?.trim() ?? "";
   const headers: Record<string, string> = { "Content-Type": "application/json" };
-  if (jwt) headers["X-API-Key"] = jwt;
+  if (usePartnerKey && jwt) headers["X-API-Key"] = jwt;
   return headers;
 }
 
@@ -66,13 +72,18 @@ export async function fetchTokens(): Promise<PlanckToken[]> {
   }));
 }
 
-export async function requestQuote(body: QuoteRequestBody, userSession?: string) {
-  const headers = partnerHeaders();
-  if (userSession) headers.Authorization = `Bearer ${userSession}`;
+export async function requestQuote(body: QuoteRequestBody, _userSession?: string, usePartnerKey = partnerConfigured()) {
+  const headers = partnerHeaders(usePartnerKey);
+  const { confidentiality, ...rest } = body;
+  const payload = {
+    ...rest,
+    referral: body.referral?.trim() || partnerId(),
+    ...(confidentiality && confidentiality !== "public" ? { confidentiality } : {}),
+  };
   const res = await fetch(`${BASE}/v0/quote`, {
     method: "POST",
     headers,
-    body: JSON.stringify(body),
+    body: JSON.stringify(payload),
     cache: "no-store",
   });
   const data = (await res.json()) as QuoteResponse;
@@ -91,7 +102,7 @@ export async function fetchStatus(depositAddress: string, depositMemo?: string) 
   const url = new URL(`${BASE}/v0/status`);
   url.searchParams.set("depositAddress", depositAddress);
   if (depositMemo) url.searchParams.set("depositMemo", depositMemo);
-  const res = await fetch(url, { headers: partnerHeaders(), cache: "no-store" });
+  const res = await fetch(url, { headers: partnerHeaders(false), cache: "no-store" });
   const data = await res.json();
   return { ok: res.ok, status: res.status, data };
 }

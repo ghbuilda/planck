@@ -72,6 +72,10 @@ console.log("bsc tokens", tokens.data.bsc.length);
 const live = await json("/api/live-proof");
 if (!live.res.ok) throw new Error("live-proof failed");
 console.log("public quote ok", live.data.publicQuote.ok, "sig", live.data.publicQuote.signatureValid);
+console.log("partner id", live.data.partnerId, live.data.publicQuote.data.quoteRequest?.referral);
+if (live.data.partnerId !== "carecart" || live.data.publicQuote.data.quoteRequest?.referral !== "carecart") {
+  throw new Error("quote referral is not carecart");
+}
 console.log("confidential quote", live.data.confidentialQuote.status, live.data.confidentialQuote.data.message ?? "ok");
 
 const salt = await json("/api/salt");
@@ -92,6 +96,34 @@ const auth = await json("/api/auth", {
   body: JSON.stringify({ signedData: { standard: "erc191", payload, signature } }),
 });
 console.log("auth", auth.res.status, Boolean(auth.data.data?.accessToken));
+
+const privateQuote = await json("/api/quote", {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+    Authorization: `Bearer ${auth.data.data.accessToken}`,
+  },
+  body: JSON.stringify({
+    dry: true,
+    swapType: "EXACT_INPUT",
+    slippageTolerance: 100,
+    originAsset: "nep141:bnb-0x55d398326f99059ff775485246999027b3197955.omdep.near",
+    destinationAsset: "nep141:bnb-0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d.omdep.near",
+    amount: "10000000000000000000",
+    depositType: "ORIGIN_CHAIN",
+    recipientType: "DESTINATION_CHAIN",
+    refundType: "ORIGIN_CHAIN",
+    recipient: account.address,
+    refundTo: account.address,
+    confidentiality: "basic",
+  }),
+});
+console.log(
+  "private quote",
+  privateQuote.res.status,
+  privateQuote.data.data?.quote?.amountOutFormatted ?? privateQuote.data.data?.message ?? privateQuote.data.message,
+  privateQuote.data.data?.quoteRequest?.confidentiality ?? "",
+);
 
 const quote = await json("/api/quote", {
   method: "POST",
@@ -127,13 +159,13 @@ const receipts = [
     amountInUsd: live.data.publicQuote.data.quote?.amountInUsd,
     amountOutUsd: live.data.publicQuote.data.quote?.amountOutUsd,
     signatureValid: live.data.publicQuote.signatureValid,
-    note: "Live public 1Click quote",
+    note: "Live public trade preview",
   },
   {
     id: `auth-${account.address}`,
     kind: "auth",
     at: new Date().toISOString(),
-    note: "Throwaway wallet opened a real 1Click user session",
+    note: "A wallet confirmed ownership",
   },
 ];
 if (quote.data.data?.quote?.depositAddress) {
@@ -143,15 +175,34 @@ if (quote.data.data?.quote?.depositAddress) {
     at: new Date().toISOString(),
     depositAddress: quote.data.data.quote.depositAddress,
     status: status?.data?.data?.status ?? "PENDING_DEPOSIT",
-    note: "Live non-dry public quote created a deposit address. No funds were sent.",
+    note: "A fundable trade was prepared. No funds were sent.",
   });
 }
 
 const published = await json("/api/statements", {
   method: "POST",
-  headers: { "Content-Type": "application/json" },
+  headers: {
+    "Content-Type": "application/json",
+    Authorization: `Bearer ${auth.data.data.accessToken}`,
+  },
   body: JSON.stringify({ vaultLabel: "Planck live e2e", receipts }),
 });
 console.log("statement", published.res.status, published.data.id, published.data.verified?.ok);
 if (!published.data.verified?.ok) throw new Error("statement verification failed");
 console.log("proof path", `/proof/${published.data.id}`);
+
+const forged = await json("/api/statements", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ vaultLabel: "forged", receipts }),
+});
+console.log("unsigned statement", forged.res.status);
+if (forged.res.status !== 401) throw new Error("unsigned statement publish should be rejected");
+
+const unsignedIntent = await json("/api/intent/generate", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ depositAddress: "0x1", signerId: account.address }),
+});
+console.log("unsigned intent", unsignedIntent.res.status);
+if (unsignedIntent.res.status !== 401) throw new Error("unsigned intent generate should be rejected");

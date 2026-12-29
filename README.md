@@ -47,6 +47,7 @@ npm run live-e2e
 ## Environment
 
 - `ONECLICK_JWT` — optional partner JWT for confidential quotes and signed-intent execution. Never commit it.
+- `PLANCK_PARTNER_ID` — NEAR Intents partner / referral id sent on every 1Click quote. Defaults to `carecart`.
 - `DATABASE_URL` — set by the host when the published app has Postgres. Local runs use PGlite.
 
 Built on BNB Chain · Powered by NEAR Intents

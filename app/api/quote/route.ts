@@ -1,9 +1,17 @@
 import { NextResponse } from "next/server";
 import { requestQuote, type QuoteRequestBody } from "@/lib/oneclick";
+import { clientKey, takeRateLimit } from "@/lib/rate-limit";
+import { requireUserSession } from "@/lib/session";
+
+const ASSET = /^[a-zA-Z0-9:._-]{3,180}$/;
+const AMOUNT = /^[0-9]{1,78}$/;
 
 export async function POST(request: Request) {
+  if (!takeRateLimit(`quote:${clientKey(request)}`, 30, 60_000)) {
+    return NextResponse.json({ message: "Too many previews. Try again shortly." }, { status: 429 });
+  }
   const body = (await request.json()) as QuoteRequestBody & { userSession?: string };
-  const userSession = body.userSession;
+  const confidentiality = body.confidentiality ?? "public";
   const quoteBody: QuoteRequestBody = {
     dry: Boolean(body.dry),
     swapType: body.swapType ?? "EXACT_INPUT",
@@ -16,12 +24,25 @@ export async function POST(request: Request) {
     recipientType: body.recipientType ?? "DESTINATION_CHAIN",
     refundTo: body.refundTo,
     refundType: body.refundType ?? "ORIGIN_CHAIN",
-    confidentiality: body.confidentiality ?? "public",
+    confidentiality,
     deadline: body.deadline ?? new Date(Date.now() + 10 * 60_000).toISOString(),
   };
   if (!quoteBody.originAsset || !quoteBody.destinationAsset || !quoteBody.amount || !quoteBody.recipient || !quoteBody.refundTo) {
     return NextResponse.json({ message: "Missing quote fields" }, { status: 400 });
   }
-  const result = await requestQuote(quoteBody, userSession);
+  if (!ASSET.test(quoteBody.originAsset) || !ASSET.test(quoteBody.destinationAsset) || !AMOUNT.test(quoteBody.amount)) {
+    return NextResponse.json({ message: "Invalid quote fields" }, { status: 400 });
+  }
+  if (quoteBody.recipient.length > 128 || quoteBody.refundTo.length > 128) {
+    return NextResponse.json({ message: "Invalid quote fields" }, { status: 400 });
+  }
+
+  const privateQuote = confidentiality !== "public" || quoteBody.depositType === "CONFIDENTIAL_INTENTS" || quoteBody.recipientType === "CONFIDENTIAL_INTENTS";
+  if (privateQuote) {
+    const session = await requireUserSession(request, body.userSession);
+    if (!session.ok) return NextResponse.json({ message: session.message }, { status: session.status });
+  }
+
+  const result = await requestQuote(quoteBody, undefined, true);
   return NextResponse.json(result, { status: result.ok ? 200 : result.status });
 }
