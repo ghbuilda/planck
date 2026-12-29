@@ -153,9 +153,28 @@ if (quote.data.data?.quote?.depositAddress) {
 
 const published = await json("/api/statements", {
   method: "POST",
-  headers: { "Content-Type": "application/json" },
+  headers: {
+    "Content-Type": "application/json",
+    Authorization: `Bearer ${auth.data.data.accessToken}`,
+  },
   body: JSON.stringify({ vaultLabel: "Planck live e2e", receipts }),
 });
 console.log("statement", published.res.status, published.data.id, published.data.verified?.ok);
 if (!published.data.verified?.ok) throw new Error("statement verification failed");
 console.log("proof path", `/proof/${published.data.id}`);
+
+const forged = await json("/api/statements", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ vaultLabel: "forged", receipts }),
+});
+console.log("unsigned statement", forged.res.status);
+if (forged.res.status !== 401) throw new Error("unsigned statement publish should be rejected");
+
+const unsignedIntent = await json("/api/intent/generate", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ depositAddress: "0x1", signerId: account.address }),
+});
+console.log("unsigned intent", unsignedIntent.res.status);
+if (unsignedIntent.res.status !== 401) throw new Error("unsigned intent generate should be rejected");

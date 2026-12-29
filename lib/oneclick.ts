@@ -47,10 +47,10 @@ export type QuoteResponse = {
   statusCode?: number;
 };
 
-function partnerHeaders() {
+function partnerHeaders(usePartnerKey = false) {
   const jwt = process.env.ONECLICK_JWT?.trim() ?? "";
   const headers: Record<string, string> = { "Content-Type": "application/json" };
-  if (jwt) headers["X-API-Key"] = jwt;
+  if (usePartnerKey && jwt) headers["X-API-Key"] = jwt;
   return headers;
 }
 
@@ -72,8 +72,8 @@ export async function fetchTokens(): Promise<PlanckToken[]> {
   }));
 }
 
-export async function requestQuote(body: QuoteRequestBody, userSession?: string) {
-  const headers = partnerHeaders();
+export async function requestQuote(body: QuoteRequestBody, userSession?: string, usePartnerKey = false) {
+  const headers = partnerHeaders(usePartnerKey);
   if (userSession) headers.Authorization = `Bearer ${userSession}`;
   const payload = { ...body, referral: body.referral?.trim() || partnerId() };
   const res = await fetch(`${BASE}/v0/quote`, {
@@ -98,7 +98,7 @@ export async function fetchStatus(depositAddress: string, depositMemo?: string) 
   const url = new URL(`${BASE}/v0/status`);
   url.searchParams.set("depositAddress", depositAddress);
   if (depositMemo) url.searchParams.set("depositMemo", depositMemo);
-  const res = await fetch(url, { headers: partnerHeaders(), cache: "no-store" });
+  const res = await fetch(url, { headers: partnerHeaders(false), cache: "no-store" });
   const data = await res.json();
   return { ok: res.ok, status: res.status, data };
 }

@@ -149,6 +149,10 @@ export function VaultApp() {
   }
 
   async function previewTrade(fund: boolean) {
+    if (privateMode && !accessToken) {
+      setToast("Unlock private mode first");
+      return;
+    }
     if (privateMode && partnerReady === false) {
       setReviewOpen(true);
       setQuote({
@@ -252,9 +256,13 @@ export function VaultApp() {
   }
 
   async function publishStatement() {
+    if (!accessToken) {
+      setToast("Unlock private mode to publish a statement");
+      return;
+    }
     const res = await fetch("/api/statements", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${accessToken}` },
       body: JSON.stringify({
         vaultLabel: address ? `Vault ${shortAddress(address)}` : "Planck vault",
         receipts: activity,
